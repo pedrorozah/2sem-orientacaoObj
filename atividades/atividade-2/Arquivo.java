@@ -6,10 +6,16 @@ import java.io.FileWriter;
 // cria a classe para armazenar as informações dos arquivos origem e saida;
 
 public class Arquivo {
+    // declara as constantes
+    private static final String HEADER_ENTRADA = "codigo;estoque;produto;preco_custo;categoria";
+    private static final String HEADER_SAIDA = "codigo;nome_produto;preco_venda";
+
+    // declara os atributos
     private BufferedWriter writer;
     private BufferedReader reader;
     private String nomeArquivo;
     private String linha;
+    private String tipo;
 
     // ## getters e setters
     public BufferedWriter getWriter() {
@@ -21,12 +27,17 @@ public class Arquivo {
     }
 
     // abre pra leitura/escrita
-    public void setReader() throws Exception {
-        this.reader = new BufferedReader(new FileReader(this.getNomeArquivo()));
+    public void setReader(String nomeArquivo) throws Exception {
+        this.reader = new BufferedReader(new FileReader(nomeArquivo));
     }
 
-    public void setWriter() throws Exception {
-        this.writer = new BufferedWriter(new FileWriter(this.getNomeArquivo(), true));
+    public void setWriter(String nomeArquivo, boolean tipoEscrita) throws Exception {
+
+        if (tipoEscrita)
+            this.writer = new BufferedWriter(new FileWriter(nomeArquivo, tipoEscrita));
+        else
+            this.writer = new BufferedWriter(new FileWriter(nomeArquivo, false));
+
     }
 
     public String getNomeArquivo() {
@@ -46,15 +57,33 @@ public class Arquivo {
     }
 
     // ## construtor
-    public Arquivo(String nomeArquivo) throws Exception {
+    public Arquivo(String nomeArquivo, String tipo) throws Exception {
         this.nomeArquivo = nomeArquivo;
+        this.tipo = tipo;
     }
 
-    // ## métodos
+    // ## MÉTODOS
+    // verifica o header e valida o arquivo de acordo com o tipo
 
-    // verifica se nome já foi cadastrado
-    public boolean nomeCadastrado() {
-        if (this.getNomeArquivo() == null || this.getNomeArquivo().equals("")) {
+    public Boolean tipoValido(String arqComp) throws Exception {
+        String linhaArqComp = "";
+
+        // 1° cria o arquivo se não existir pra não lançar Exception, se o arquivo já
+        // existir abre no modo leitura;
+        criarArquivo(arqComp);
+        this.setReader(arqComp);
+        linhaArqComp = this.getReader().readLine();
+        this.getReader().close();
+
+        // se este objeto é do modo e a primeira linha é...
+        if (linhaArqComp == null) {
+        } else if (this.tipo.equals("saída")
+                && linhaArqComp.equals(HEADER_SAIDA)) {
+
+        } else if (this.tipo.equals("entrada")
+                && linhaArqComp.equals(HEADER_ENTRADA)) {
+
+        } else {
             return false;
         }
 
@@ -62,33 +91,48 @@ public class Arquivo {
     }
 
     // cria arquivo e header
-    public void criarArquivo(String tipo) throws Exception {
+    public void criarArquivo(String nomeArq) throws Exception {
 
         /* Cria o arquivo com o nome já informado caso não exista */
-        this.setWriter();
+        this.setWriter(nomeArq, true);
         this.getWriter().write("");
         this.getWriter().close();
 
+    }
+
+    public void inserirHeader() throws Exception {
         /*
          * // abre o leitor, lê a primeira linha se for null cria o header dependendo do
          * // tipo do arquivo (entrada/saída)
          */
-        this.setReader();
+        this.setReader(this.nomeArquivo);
         this.setLinha(this.getReader().readLine());
         this.getReader().close();
 
         if (this.getLinha() == null) {
-            this.setWriter();
+            this.setWriter(this.nomeArquivo, false);
 
-            if (tipo.equals("saída")) {
-                this.getWriter().write("código;nome_produto;preço_venda");
-            } else if (tipo.equals("entrada")) {
-                this.getWriter().write("código;estoque;nome_produto;preço_custo;categoria");
+            if (this.tipo.equals("saída")) {
+                this.getWriter().write(HEADER_SAIDA);
+            } else if (this.tipo.equals("entrada")) {
+                this.getWriter().write(HEADER_ENTRADA);
             }
 
             this.getWriter().close();
 
         }
+    }
+
+    // verifica o nome do arquivo inserido pelo usuário, se ele não colocar extensão
+    // ou se colocar atualiza para .csv
+    public String atualizaNomeArq(String nomeArquivo) throws Exception {
+        String nomeQuebrado[] = nomeArquivo.split("\\.");
+
+        if ((nomeQuebrado.length == 1) || (!nomeQuebrado[1].equalsIgnoreCase("csv"))) {
+            nomeArquivo = nomeQuebrado[0] + ".csv";
+        }
+
+        return nomeArquivo;
     }
 
 }

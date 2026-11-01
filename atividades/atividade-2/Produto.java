@@ -1,7 +1,7 @@
 // cria a classe para poder armazenar as informações de cada produto;
 public class Produto {
 
-    private int codigoProduto;
+    private String codigoProduto;
     private int qtdEstoque;
     private String nomeProduto;
     private String categoria;
@@ -9,11 +9,11 @@ public class Produto {
     private float precoVenda;
 
     // Getters and Setters
-    public int getCodigoProduto() {
+    public String getCodigoProduto() {
         return codigoProduto;
     }
 
-    public void setCodigoProduto(int codigoProduto) {
+    public void setCodigoProduto(String codigoProduto) {
         this.codigoProduto = codigoProduto;
     }
 
@@ -53,14 +53,8 @@ public class Produto {
         return precoVenda;
     }
 
-    public void setPrecoVenda(float precoVenda) {
-        this.precoVenda = precoVenda;
-    }
-
-    // métodos
-
-    public void cadastrarProduto(Arquivo arqEntrada) {
-
+    public void setPrecoVenda(Float margem) {
+        this.precoVenda = this.precoCusto + ((this.precoCusto * margem) / 100);
     }
 
 }
