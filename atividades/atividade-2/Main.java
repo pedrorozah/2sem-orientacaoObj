@@ -14,7 +14,6 @@ public class Main {
         m.arqSaida = new Arquivo(null, "saída");
 
         m.menu();
-
     }
 
     private void menu() throws Exception {

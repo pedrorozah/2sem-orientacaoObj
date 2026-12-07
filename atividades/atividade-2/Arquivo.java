@@ -128,6 +128,11 @@ public class Arquivo {
     public String atualizaNomeArq(String nomeArquivo) throws Exception {
         String nomeQuebrado[] = nomeArquivo.split("\\.");
 
+        if (nomeQuebrado[0].contains(" ")) {
+            nomeArquivo = "preco_custo.csv";
+            return nomeArquivo;
+        }
+
         if ((nomeQuebrado.length == 1) || (!nomeQuebrado[1].equalsIgnoreCase("csv"))) {
             nomeArquivo = nomeQuebrado[0] + ".csv";
         }

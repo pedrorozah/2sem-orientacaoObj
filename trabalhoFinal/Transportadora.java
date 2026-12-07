@@ -17,22 +17,32 @@ public class Transportadora implements ImportacaoArquivos {
     private int posUltimaEncomendaN = 0;
     private int posUltimaEncomendaE = 0;
     private BufferedReader reader;
-    private Config dadosConfig = new Config();
+    private Config dadosConfig;
 
     // métodos
     public boolean carregarConfiguracoes(String nomeArqConf) throws Exception {
         this.setArquivoConf(nomeArqConf);
         if (arquivoExisteCompativel(arquivoConf)) {
+
+            // flags de encomendas normais e expressas
+            boolean encontrouNormal = false;
+            boolean encontrouExpressa = false;
+
             this.setReader(nomeArqConf);
             this.getReader().readLine();
             arquivoConf.setLinha(this.getReader().readLine());
 
+            dadosConfig = new Config();
+
             while (arquivoConf.getLinha() != null) {
+
                 String[] valorCampos = arquivoConf.getLinha().split(";");
 
                 // VERIFICA O PRIMEIRO CAMPO E O SEGUNDO CAMPO, ENTÃO GUARDA NA VARIÁVEL A SIGLA
                 // DAS ENCOMENDAS
                 if (valorCampos[0].equals("Normal") && valorCampos[1].equals("EN")) {
+                    encontrouNormal = true;
+
                     dadosConfig.setSiglaNormal(valorCampos[1]);
 
                     valorCampos[2] = substituirVirgula(valorCampos[2]);
@@ -40,6 +50,8 @@ public class Transportadora implements ImportacaoArquivos {
                     dadosConfig.setPrecoKgNormal(Float.parseFloat(valorCampos[2]));
 
                 } else if (valorCampos[0].equals("Expressa") && valorCampos[1].equals("EE")) {
+                    encontrouExpressa = true;
+
                     dadosConfig.setSiglaExpressa(valorCampos[1]);
 
                     valorCampos[2] = substituirVirgula(valorCampos[2]);
@@ -47,9 +59,7 @@ public class Transportadora implements ImportacaoArquivos {
                     dadosConfig.setPrecoKgExpressa(Float.parseFloat(valorCampos[2]));
                 }
 
-                if ((dadosConfig.getSiglaNormal() != null && !dadosConfig.getSiglaNormal().trim().isEmpty())
-                        && (dadosConfig.getSiglaExpressa() != null
-                                && !dadosConfig.getSiglaExpressa().trim().isEmpty())) {
+                if (encontrouNormal && encontrouExpressa) {
                     break;
                 }
 
@@ -57,8 +67,9 @@ public class Transportadora implements ImportacaoArquivos {
             }
 
             this.getReader().close();
-            System.out.println("\nCONFIGURAÇÕES CARREGADAS...");
-            return true;
+
+            // retorna true se encontou normal e expressa.
+            return encontrouNormal && encontrouExpressa;
         }
 
         return false;
@@ -137,6 +148,19 @@ public class Transportadora implements ImportacaoArquivos {
         }
 
         this.getReader().close();
+
+        // atualiza a flag depois da última iteração
+        permitidoEncNormal = posUltimaEncomendaN < QTD_MAX;
+        permitidoEncExpressa = posUltimaEncomendaE < QTD_MAX;
+
+        // verifica os status da flag para avisar na Sistema
+        if (!permitidoEncExpressa && !permitidoEncNormal) {
+            return 5;
+        } else if (!permitidoEncNormal) {
+            return 4;
+        } else if (!permitidoEncExpressa) {
+            return 3;
+        }
 
         return 1;
 

@@ -22,6 +22,8 @@ public class Sistema {
             System.out.println("1. Importar arquivos de encomendas;");
             System.out.println("2. Exibir lista de encomendas NORMAIS;");
             System.out.println("3. Exibir lista de encomendas EXPRESSAS;");
+            System.out.println("0. Sair;");
+
             System.out.print("\nDigite a opção: ");
             opcao = teclado.readLine();
 
@@ -39,34 +41,37 @@ public class Sistema {
                     } while (result == 0);
 
                     if (result == 1) {
-                        System.out.println("\nArquivo importado com sucesso!");
+                        System.out.println("\n\nArquivo importado com sucesso!");
                     } else if (result == 2) {
                         System.out
                                 .println(
                                         "Arquivo existe, mas vetores não tem capacidade para armazenar + encomendas.\n");
+                    } else if (result == 4) {
+                        System.out.println(
+                                "\n\n#### Dados importados, vetor de encomendas NORMAIS cheio.\n");
+                    } else if (result == 3) {
+                        System.out.println(
+                                "\n\n### Dados importados, vetor de encomendas EXPRESSAS cheio.\n");
+                    } else if (result == 5) {
+                        System.out.println("\n\n### Dados importados, vetores cheios.");
                     }
 
                     break;
                 case "2":
-                    int qtdEncNormais = transportadora.getPosUltimaEncomendaN();
-                    System.out.println("\n##### LISTA DE ENCOMENDAS NORMAIS #######\n");
-                    for (int i = 0; i < qtdEncNormais; i++) {
-                        EncomendaNormal encomenda = transportadora.getEncomendasNormais(i);
-                        encomenda.mostrarInfoEncomenda(transportadora.getConfig().getPrecoKgNormal());
-                    }
 
+                    imprimirEncomendas(opcao, transportadora);
                     break;
 
                 case "3":
-                    int qtdEncExpressas = transportadora.getPosUltimaEncomendaE();
-                    System.out.println("\n##### LISTA DE ENCOMENDAS EXPRESSAS #######\n");
-                    for (int i = 0; i < qtdEncExpressas; i++) {
-                        EncomendaExpressa encomenda = transportadora.getEncomendasExpressas(i);
-                        encomenda.mostrarInfoEncomenda(transportadora.getConfig().getPrecoKgExpressa());
-                    }
+
+                    imprimirEncomendas(opcao, transportadora);
+                    break;
+                case "0":
+                    System.out.println("\nEncerrando programa...");
                     break;
 
                 default:
+                    System.out.println("Opção não identificada, digite uma escolha dos menus...");
                     break;
             }
 
@@ -74,4 +79,30 @@ public class Sistema {
 
     }
 
+    public static void imprimirEncomendas(String opcao, Transportadora transportadora) {
+
+        int qtdEnc;
+
+        if (opcao.equals("2")) {
+
+            qtdEnc = transportadora.getPosUltimaEncomendaN();
+            System.out.println("\n##### LISTA DE ENCOMENDAS NORMAIS #######\n");
+
+            for (int i = 0; i < qtdEnc; i++) {
+                EncomendaNormal encomenda = transportadora.getEncomendasNormais(i);
+                encomenda.mostrarInfoEncomenda(transportadora.getConfig().getPrecoKgNormal());
+            }
+
+        } else if (opcao.equals("3")) {
+
+            qtdEnc = transportadora.getPosUltimaEncomendaE();
+            System.out.println("\n##### LISTA DE ENCOMENDAS EXPRESSAS #######\n");
+
+            for (int i = 0; i < qtdEnc; i++) {
+                EncomendaExpressa encomenda = transportadora.getEncomendasExpressas(i);
+                encomenda.mostrarInfoEncomenda(transportadora.getConfig().getPrecoKgExpressa());
+            }
+
+        }
+    }
 }
